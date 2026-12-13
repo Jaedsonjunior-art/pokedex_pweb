@@ -14,7 +14,22 @@ export async function autenticarUsuario(prevState, formData) {
   const supabaseKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim()
 
   if (!supabaseUrl || !supabaseKey) {
-    return { erro: 'Variáveis de ambiente do Supabase ausentes no servidor.' }
+    return { erro: 'Variáveis de ambiente ausentes no servidor.' }
+  }
+
+  try {
+    const ping = await fetch(`${supabaseUrl}/auth/v1/health`, {
+      headers: { apikey: supabaseKey },
+      cache: 'no-store',
+    })
+    if (!ping.ok) {
+      return { erro: `Supabase health respondeu HTTP ${ping.status}` }
+    }
+  } catch (e) {
+    const detalhe = e?.cause
+      ? `${e.cause.code || ''} ${e.cause.message || e.cause}`
+      : e?.message
+    return { erro: `Erro de ligação ao Supabase (${supabaseUrl}): ${detalhe}` }
   }
 
   const cookieStore = await cookies()
@@ -33,20 +48,16 @@ export async function autenticarUsuario(prevState, formData) {
     },
   })
 
-  try {
-    if (modo === 'cadastro') {
-      const { error } = await supabase.auth.signUp({ email, password })
-      if (error) {
-        return { erro: `${error.message}${error.cause ? ` (${String(error.cause)})` : ''}` }
-      }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        return { erro: `${error.message}${error.cause ? ` (${String(error.cause)})` : ''}` }
-      }
+  if (modo === 'cadastro') {
+    const { error } = await supabase.auth.signUp({ email, password })
+    if (error) {
+      return { erro: error.message }
     }
-  } catch (err) {
-    return { erro: `Falha de rede: ${err?.message || err} ${err?.cause ? `(${err.cause})` : ''}` }
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      return { erro: error.message }
+    }
   }
 
   revalidatePath('/', 'layout')
