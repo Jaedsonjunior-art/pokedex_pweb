@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --color-poke-red: #dc2626;
+  --color-poke-red-dark: #b91c1c;
+  --color-poke-surface: #ffffff;
+  --color-poke-canvas: #f8fafc;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-poke-canvas);
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+}
