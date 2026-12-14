@@ -82,7 +82,7 @@ export function FormCapturar() {
   return (
     <form
       action={handleAction}
-      className="rounded-2xl border border-white/80 bg-white/85 p-6 shadow-md shadow-slate-900/5 backdrop-blur-md"
+      className="relative z-20 rounded-2xl border border-white/80 bg-white/95 p-6 shadow-md shadow-slate-900/5"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -106,7 +106,6 @@ export function FormCapturar() {
       <input type="hidden" name="poke_id" value={pokeIdFinal} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        {/* Campo de busca com autocompletar */}
         <div className="relative sm:col-span-5">
           <input
             type="text"
@@ -124,7 +123,7 @@ export function FormCapturar() {
           />
 
           {aberto && sugestoes.length > 0 && !selecionado && (
-            <ul className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl">
+            <ul className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white py-1.5 shadow-2xl">
               {sugestoes.map((p) => (
                 <li key={p.id}>
                   <button
@@ -161,7 +160,6 @@ export function FormCapturar() {
           )}
         </div>
 
-        {/* Apelido */}
         <div className="sm:col-span-4">
           <input
             type="text"
@@ -173,7 +171,6 @@ export function FormCapturar() {
           />
         </div>
 
-        {/* Nível */}
         <div className="sm:col-span-1">
           <input
             type="number"
@@ -187,7 +184,6 @@ export function FormCapturar() {
           />
         </div>
 
-        {/* Botão Adicionar */}
         <div className="sm:col-span-2">
           <button
             type="submit"

@@ -21,8 +21,7 @@ export default async function MeusPokemonsPage() {
 
   return (
     <section className="space-y-6">
-      {/* Cabeçalho do Treinador */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/85 p-6 shadow-md shadow-slate-900/5 backdrop-blur-md">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/90 p-6 shadow-md shadow-slate-900/5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
@@ -48,19 +47,17 @@ export default async function MeusPokemonsPage() {
         </form>
       </div>
 
-      {/* Formulário de captura com autocompletar */}
       <FormCapturar />
 
-      {/* Lista de Pokémon capturados */}
       {lista.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 p-10 text-center backdrop-blur-md">
+        <div className="relative z-10 rounded-2xl border border-dashed border-slate-300 bg-white/90 p-10 text-center">
           <p className="text-base font-bold text-slate-800">A sua equipa ainda está vazia</p>
           <p className="mt-1 text-sm text-slate-500">
             Pesquise um Pokémon acima pelo nome ou número para adicionar o seu primeiro parceiro.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((p) => {
             const atualizarComId = atualizarPokemon.bind(null, p.id)
             const removerComId = removerPokemon.bind(null, p.id)
@@ -68,9 +65,8 @@ export default async function MeusPokemonsPage() {
             return (
               <div
                 key={p.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-white/90 bg-white/90 p-5 shadow-md shadow-slate-900/5 backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-red-300 hover:shadow-lg"
+                className="group relative flex flex-col justify-between rounded-2xl border border-white/90 bg-white/95 p-5 shadow-md shadow-slate-900/5 transition-all duration-200 hover:-translate-y-1 hover:border-red-300 hover:shadow-lg"
               >
-                {/* Topo do card */}
                 <div className="flex items-start justify-between gap-3">
                   <Link
                     href={`/pokemons/${p.poke_id}`}
@@ -109,7 +105,6 @@ export default async function MeusPokemonsPage() {
                   </Link>
                 </div>
 
-                {/* Editar apelido e nível */}
                 <form
                   action={atualizarComId}
                   className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4"
@@ -138,7 +133,6 @@ export default async function MeusPokemonsPage() {
                   </button>
                 </form>
 
-                {/* Remover da equipa */}
                 <form action={removerComId} className="mt-2.5">
                   <button
                     type="submit"
