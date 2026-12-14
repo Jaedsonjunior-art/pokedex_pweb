@@ -2,13 +2,22 @@ import Link from 'next/link'
 
 export function Navbar({ user }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-red-700/40 bg-gradient-to-r from-red-600 via-red-600 to-rose-600 text-white shadow-md shadow-red-950/10">
+    <header className="sticky top-0 z-40 border-b border-red-800/40 bg-gradient-to-r from-red-700 via-red-600 to-rose-600 text-white shadow-lg shadow-red-950/15">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight transition-opacity hover:opacity-95 sm:text-xl"
+          className="inline-flex items-center gap-3 text-lg font-extrabold tracking-tight transition-opacity hover:opacity-95 sm:text-xl"
         >
-          <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white bg-sky-300 shadow-inner" />
+          {/* Lente azul + 3 LEDs clássicos da Pokédex */}
+          <span className="flex items-center gap-1.5">
+            <span className="relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-sky-400 shadow-md shadow-sky-900/30">
+              <span className="h-1.5 w-1.5 -translate-x-0.5 -translate-y-0.5 rounded-full bg-white/90" />
+            </span>
+            <span className="h-2.5 w-2.5 rounded-full border border-white/70 bg-rose-300" />
+            <span className="h-2.5 w-2.5 rounded-full border border-white/70 bg-amber-300" />
+            <span className="h-2.5 w-2.5 rounded-full border border-white/70 bg-emerald-300" />
+          </span>
+
           <span>Pokédex PWEB</span>
         </Link>
 

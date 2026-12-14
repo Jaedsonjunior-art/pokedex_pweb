@@ -4,7 +4,7 @@
   --color-poke-red: #dc2626;
   --color-poke-red-dark: #b91c1c;
   --color-poke-surface: #ffffff;
-  --color-poke-canvas: #f8fafc;
+  --color-poke-canvas: #f1f5f9;
 }
 
 @layer base {
@@ -13,13 +13,13 @@
   }
 
   body {
-    background-color: #f8fafc;
+    background-color: #eef2ff;
     background-image:
-      radial-gradient(circle at 12% 14%, rgba(220, 38, 38, 0.085), transparent 34%),
-      radial-gradient(circle at 88% 22%, rgba(59, 130, 246, 0.08), transparent 36%),
-      radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.06), transparent 40%),
-      radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      radial-gradient(circle at 10% 10%, rgba(239, 68, 68, 0.22), transparent 36%),
+      radial-gradient(circle at 90% 15%, rgba(56, 189, 248, 0.22), transparent 38%),
+      radial-gradient(circle at 82% 85%, rgba(250, 204, 21, 0.18), transparent 38%),
+      radial-gradient(circle at 18% 85%, rgba(16, 185, 129, 0.18), transparent 40%),
+      linear-gradient(135deg, #fff1f2 0%, #f8fafc 48%, #eff6ff 100%);
     background-attachment: fixed;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
@@ -32,17 +32,44 @@
   }
 }
 
-@keyframes poke-float {
+/* Grade técnica sutil estilo visor de Pokédex */
+.bg-pokedex-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes poke-spin-float {
   0%, 100% {
-    transform: translateY(0px) rotate(-12deg);
+    transform: translateY(0px) rotate(-14deg) scale(1);
   }
   50% {
-    transform: translateY(-14px) rotate(-8deg);
+    transform: translateY(-18px) rotate(6deg) scale(1.03);
+  }
+}
+
+@keyframes poke-orb-pulse {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(20px, -16px) scale(1.12);
+    opacity: 1;
   }
 }
 
 .bg-pokeball-watermark {
-  animation: poke-float 10s ease-in-out infinite;
+  animation: poke-spin-float 9s ease-in-out infinite;
+}
+
+.bg-pokeball-watermark-slow {
+  animation: poke-spin-float 13s ease-in-out infinite reverse;
+}
+
+.bg-orb-live {
+  animation: poke-orb-pulse 8s ease-in-out infinite;
 }
 
 ::-webkit-scrollbar {
@@ -51,14 +78,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgba(241, 245, 249, 0.8);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #94a3b8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #64748b;
 }
