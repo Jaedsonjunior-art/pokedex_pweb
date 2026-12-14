@@ -1,73 +1,150 @@
 import Link from 'next/link'
 
-export default function HomePage() {
-  return (
-    <section className="space-y-8">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-10">
-        <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-red-600 via-red-500 to-rose-500" />
+export const revalidate = 3600
 
-        <div className="max-w-2xl space-y-4">
-          <span className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-red-700">
-            Next.js App Router • PokéAPI • Supabase
+export default async function PokemonsPage({ searchParams }) {
+  const params = await searchParams
+  const gen = params?.gen || 'all'
+  const page = Math.max(1, Number(params?.page) || 1)
+  const perPage = 36
+
+  const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=251', {
+    next: { revalidate: 3600 },
+  })
+  const data = await res.json()
+
+  let pokemons = data.results.map((item) => {
+    const id = Number(item.url.split('/').filter(Boolean).pop())
+    return {
+      id,
+      name: item.name,
+      gen: id <= 151 ? 1 : 2,
+      sprite: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+    }
+  })
+
+  if (gen === '1') pokemons = pokemons.filter((p) => p.gen === 1)
+  if (gen === '2') pokemons = pokemons.filter((p) => p.gen === 2)
+
+  const totalPages = Math.max(1, Math.ceil(pokemons.length / perPage))
+  const safePage = Math.min(page, totalPages)
+  const start = (safePage - 1) * perPage
+  const visiblePokemons = pokemons.slice(start, start + perPage)
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            Pokédex (1ª e 2ª Geração)
+          </h1>
+          <p className="text-sm text-slate-500">
+            Mostrando {visiblePokemons.length} de {pokemons.length} Pokémon • Clique para ver golpes, status e evoluções
+          </p>
+        </div>
+
+        <Link
+          href="/buscar"
+          className="inline-flex items-center gap-1 rounded-xl bg-red-50 px-3.5 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+        >
+          Ir para busca →
+        </Link>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/pokemons?gen=all&page=1"
+          className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+            gen === 'all'
+              ? 'bg-red-600 text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          Todas (1–251)
+        </Link>
+        <Link
+          href="/pokemons?gen=1&page=1"
+          className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+            gen === '1'
+              ? 'bg-red-600 text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          1ª Geração (#001–#151)
+        </Link>
+        <Link
+          href="/pokemons?gen=2&page=1"
+          className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+            gen === '2'
+              ? 'bg-red-600 text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          2ª Geração (#152–#251)
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        {visiblePokemons.map((p) => (
+          <Link
+            key={p.id}
+            href={`/pokemons/${p.id}`}
+            className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-red-300 hover:shadow-md"
+          >
+            <div className="flex w-full items-center justify-between">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                G{p.gen}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500 transition-colors group-hover:bg-red-50 group-hover:text-red-600">
+                #{String(p.id).padStart(3, '0')}
+              </span>
+            </div>
+
+            <div className="my-2 flex h-24 w-24 items-center justify-center rounded-full bg-slate-50 transition-colors group-hover:bg-red-50/50">
+              <img
+                src={p.sprite}
+                alt={p.name}
+                className="h-22 w-22 object-contain transition-transform duration-200 group-hover:scale-110"
+              />
+            </div>
+
+            <span className="mt-1 text-base font-bold capitalize text-slate-800 transition-colors group-hover:text-red-600">
+              {p.name}
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 shadow-sm">
+          <Link
+            href={`/pokemons?gen=${gen}&page=${Math.max(1, safePage - 1)}`}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+              safePage <= 1
+                ? 'pointer-events-none bg-slate-100 text-slate-400'
+                : 'bg-slate-900 text-white hover:bg-slate-800'
+            }`}
+          >
+            ← Anterior
+          </Link>
+
+          <span className="text-sm font-medium text-slate-600">
+            Página <strong className="text-slate-900">{safePage}</strong> de{' '}
+            <strong className="text-slate-900">{totalPages}</strong>
           </span>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Pokédex PWEB
-          </h1>
-
-          <p className="text-base leading-relaxed text-slate-600">
-            Explore criaturas da PokéAPI, pesquise estatísticas por nome ou número e monte a
-            sua própria equipa personalizada com persistência na nuvem.
-          </p>
-
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/pokemons"
-              className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-red-600/20 transition-all hover:bg-red-700 active:scale-[0.99]"
-            >
-              Ver Pokédex
-            </Link>
-            <Link
-              href="/buscar"
-              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-slate-800 active:scale-[0.99]"
-            >
-              Buscar Pokémon
-            </Link>
-            <Link
-              href="/meus-pokemons"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-800 transition-all hover:bg-emerald-100 active:scale-[0.99]"
-            >
-              Gerir Meus Pokémon
-            </Link>
-          </div>
+          <Link
+            href={`/pokemons?gen=${gen}&page=${Math.min(totalPages, safePage + 1)}`}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+              safePage >= totalPages
+                ? 'pointer-events-none bg-slate-100 text-slate-400'
+                : 'bg-red-600 text-white hover:bg-red-700'
+            }`}
+          >
+            Próxima →
+          </Link>
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-red-600">01 • Catálogo</p>
-          <h2 className="mt-1 text-base font-bold text-slate-900">Explorar Pokédex</h2>
-          <p className="mt-1 text-sm leading-relaxed text-slate-600">
-            Navegue pelos primeiros Pokémon com sprites oficiais e páginas de detalhes.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">02 • Pesquisa</p>
-          <h2 className="mt-1 text-base font-bold text-slate-900">Busca Instantânea</h2>
-          <p className="mt-1 text-sm leading-relaxed text-slate-600">
-            Encontre qualquer Pokémon diretamente pelo nome em inglês ou número da Pokédex.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">03 • Equipa</p>
-          <h2 className="mt-1 text-base font-bold text-slate-900">Coleção do Treinador</h2>
-          <p className="mt-1 text-sm leading-relaxed text-slate-600">
-            Adicione Pokémon favoritos, defina apelidos, ajuste níveis e organize a sua equipa.
-          </p>
-        </div>
-      </div>
+      )}
     </section>
   )
 }
