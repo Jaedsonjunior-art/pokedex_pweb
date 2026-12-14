@@ -15,9 +15,14 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="pt">
-      <body className="min-h-screen bg-slate-50 text-slate-900">
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
         <Navbar user={user} />
-        <main className="max-w-5xl mx-auto px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
+          {children}
+        </main>
+        <footer className="border-t border-slate-200/80 bg-white/70 py-5 text-center text-xs text-slate-500">
+          Pokédex PWEB • Next.js + PokéAPI + Supabase
+        </footer>
       </body>
     </html>
   )
