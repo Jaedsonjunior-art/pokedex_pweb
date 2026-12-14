@@ -74,7 +74,21 @@ export default async function PokemonsPage({ searchParams }) {
         </Link>
         <Link
           href="/pokemons?gen=2&page=1"
-          className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${ gen === '2' ? 'bg-red-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50' }`} > 2ª Geração (#152–#251) </Link> </div>  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"> {visiblePokemons.map((p) => ( <Link key={p.id} href={`/pokemons/${p.id}`}
+          className={`rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+            gen === '2'
+              ? 'bg-red-600 text-white'
+              : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          2ª Geração (#152–#251)
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+        {visiblePokemons.map((p) => (
+          <Link
+            key={p.id}
+            href={`/pokemons/${p.id}`}
             className="group relative flex flex-col items-center rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-red-300 hover:shadow-md"
           >
             <div className="flex w-full items-center justify-between">
@@ -105,4 +119,32 @@ export default async function PokemonsPage({ searchParams }) {
         <div className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white px-5 py-3.5 shadow-sm">
           <Link
             href={`/pokemons?gen=${gen}&page=${Math.max(1, safePage - 1)}`}
-            className={`rounded-xl px-4 py-2 text-
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+              safePage <= 1
+                ? 'pointer-events-none bg-slate-100 text-slate-400'
+                : 'bg-slate-900 text-white hover:bg-slate-800'
+            }`}
+          >
+            ← Anterior
+          </Link>
+
+          <span className="text-sm font-medium text-slate-600">
+            Página <strong className="text-slate-900">{safePage}</strong> de{' '}
+            <strong className="text-slate-900">{totalPages}</strong>
+          </span>
+
+          <Link
+            href={`/pokemons?gen=${gen}&page=${Math.min(totalPages, safePage + 1)}`}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold ${
+              safePage >= totalPages
+                ? 'pointer-events-none bg-slate-100 text-slate-400'
+                : 'bg-red-600 text-white hover:bg-red-700'
+            }`}
+          >
+            Próxima →
+          </Link>
+        </div>
+      )}
+    </section>
+  )
+}
