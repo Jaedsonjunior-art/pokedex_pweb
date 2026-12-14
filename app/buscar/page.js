@@ -1,17 +1,72 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 
 export default function BuscarPage() {
+  const [catalogo, setCatalogo] = useState([])
   const [termo, setTermo] = useState('')
   const [resultado, setResultado] = useState(null)
   const [erro, setErro] = useState('')
   const [carregando, setCarregando] = useState(false)
 
-  async function handleSubmit(e) {
-    e.preventDefault()
-    const query = termo.trim().toLowerCase()
+  useEffect(() => {
+    let ativo = true
+
+    async function carregarCatalogo() {
+      try {
+        const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=251')
+        if (!res.ok) return
+        const data = await res.json()
+
+        const lista = (data.results || []).map((item) => {
+          const id = Number(item.url.split('/').filter(Boolean).pop())
+          return {
+            id,
+            name: item.name,
+            gen: id <= 151 ? 1 : 2,
+            sprite: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+          }
+        })
+
+        if (ativo) setCatalogo(lista)
+      } catch {
+        // Mantém a busca direta por submit funcionando mesmo se o catálogo falhar
+      }
+    }
+
+    carregarCatalogo()
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  const sugestoes = useMemo(() => {
+    const q = termo.trim().toLowerCase()
+    if (!q || catalogo.length === 0) return []
+
+    const apenasNumeros = /^\d+$/.test(q)
+
+    const filtrados = catalogo.filter((p) => {
+      if (apenasNumeros) {
+        return String(p.id).startsWith(q)
+      }
+      return p.name.includes(q)
+    })
+
+    // Prioriza quem começa com o texto digitado
+    filtrados.sort((a, b) => {
+      if (apenasNumeros) return a.id - b.id
+      const aStarts = a.name.startsWith(q) ? 0 : 1
+      const bStarts = b.name.startsWith(q) ? 0 : 1
+      return aStarts - bStarts || a.id - b.id
+    })
+
+    return filtrados.slice(0, 8)
+  }, [termo, catalogo])
+
+  async function buscarPokemonDetalhado(valor) {
+    const query = String(valor || '').trim().toLowerCase()
     if (!query) return
 
     setCarregando(true)
@@ -33,22 +88,79 @@ export default function BuscarPage() {
     }
   }
 
+  function handleSubmit(e) {
+    e.preventDefault()
+    buscarPokemonDetalhado(termo)
+  }
+
+  function selecionarSugestao(pokemon) {
+    setTermo(pokemon.name)
+    buscarPokemonDetalhado(pokemon.id)
+  }
+
   return (
     <section className="mx-auto max-w-2xl space-y-6">
       <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Buscar Pokémon</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Pesquise pelo nome (ex.: <span className="font-medium text-slate-700">pikachu</span>) ou pelo número da Pokédex (ex.: <span className="font-medium text-slate-700">25</span>).
+          Digite para ver opções da 1ª e 2ª geração em tempo real (ex.:{' '}
+          <span className="font-medium text-slate-700">cyn</span>,{' '}
+          <span className="font-medium text-slate-700">pikachu</span> ou{' '}
+          <span className="font-medium text-slate-700">25</span>).
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-          <input
-            type="text"
-            value={termo}
-            onChange={(e) => setTermo(e.target.value)}
-            placeholder="Ex.: pikachu ou 25"
-            className="flex-1 rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-red-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
-          />
+        <form onSubmit={handleSubmit} className="relative mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={termo}
+              onChange={(e) => {
+                setTermo(e.target.value)
+                if (erro) setErro('')
+              }}
+              placeholder="Ex.: cyndaquil, pikachu ou 25"
+              autoComplete="off"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:border-red-500 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30"
+            />
+
+            {sugestoes.length > 0 && (
+              <ul
+                role="listbox"
+                className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white py-1.5 shadow-xl"
+              >
+                {sugestoes.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => selecionarSugestao(p)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors hover:bg-red-50/70"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={p.sprite}
+                          alt={p.name}
+                          className="h-10 w-10 rounded-lg bg-slate-50 object-contain"
+                        />
+                        <div>
+                          <span className="text-sm font-bold capitalize text-slate-900">
+                            {p.name}
+                          </span>
+                          <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                            G{p.gen}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className="text-xs font-bold text-slate-400">
+                        #{String(p.id).padStart(3, '0')}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <button
             type="submit"
             disabled={carregando}
